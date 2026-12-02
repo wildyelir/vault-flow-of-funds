@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vault Flow of Funds</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0c0f14;
+    --surface: #141820;
+    --surface2: #1a1f2a;
+    --border: #252b38;
+    --text: #e2e4e9;
+    --text-dim: #7a8195;
+    --accent: #FFED4E;
+    --green: #3ecf8e;
+    --green-dim: rgba(62,207,142,0.12);
+    --blue: #5b8def;
+    --blue-dim: rgba(91,141,239,0.12);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+    --orange: #f59e0b;
+    --orange-dim: rgba(245,158,11,0.12);
+    --red: #ef5350;
+    --red-dim: rgba(239,83,80,0.10);
+    --pink: #ec4899;
+    --pink-dim: rgba(236,72,153,0.10);
+    --teal: #2dd4bf;
+    --teal-dim: rgba(45,212,191,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 32px;
+    overflow-x: hidden;
+  }
+
+  .page {
+    max-width: 1260px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+  }
+
+  .hdr h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .hdr h1 span { color: var(--accent); }
+
+  .hdr-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand .logo {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; color: var(--bg);
+  }
+
+  .brand span { font-weight: 600; font-size: 14px; }
+
+  /* Legend bar */
+  .legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    padding: 10px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* === FLOW DIAGRAM === */
+  .flow {
+    position: relative;
+  }
+
+  /* Central spine line */
+  .flow::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--border) 0px,
+      var(--border) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+    transform: translateX(-1px);
+    z-index: 0;
+  }
+
+  /* Each step row */
+  .step {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    align-items: start;
+    margin-bottom: 4px;
+    position: relative;
+  }
+
+  /* Center node */
+  .node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 12px;
+    z-index: 2;
+  }
+
+  .node-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .node-dot.pulse::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid;
+    border-color: inherit;
+    opacity: 0.3;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.3); opacity: 0; }
+  }
+
+  .node-line {
+    width: 2px;
+    height: 24px;
+    background: var(--border);
+  }
+
+  /* Arrow between steps */
+  .arrow-segment {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    align-items: center;
+    margin: 0;
+    height: 28px;
+    position: relative;
+  }
+
+  .arrow-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+  }
+
+  .arrow-pipe {
+    width: 2px;
+    height: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .arrow-pipe::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 0;
+    width: 2px;
+    height: 8px;
+    border-radius: 1px;
+    animation: flow-down 1.2s linear infinite;
+  }
+
+  .arrow-pipe.green::before { background: var(--green); }
+  .arrow-pipe.blue::before { background: var(--blue); }
+  .arrow-pipe.accent::before { background: var(--accent); }
+  .arrow-pipe.purple::before { background: var(--purple); }
+  .arrow-pipe.teal::before { background: var(--teal); }
+
+  @keyframes flow-down {
+    0% { top: -8px; opacity: 1; }
+    100% { top: 28px; opacity: 0.3; }
+  }
+
+  .arrow-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  .arrow-label.left { justify-self: end; margin-right: 12px; }
+  .arrow-label.right { justify-self: start; margin-left: 12px; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: #3a4155; }
+
+  .card.left { margin-right: 12px; }
+  .card.right { margin-left: 12px; }
+
+  .card-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-bottom: 6px;
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.25;
+  }
+
+  .card p {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--text-dim);
+  }
+
+  .card p strong { color: var(--text); font-weight: 600; }
+
+  /* Fee callout */
+  .fee {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .fee-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .fee-label { color: var(--text-dim); }
+  .fee-val { font-weight: 600; }
+
+  /* Color variants */
+  .c-green .card-tag { background: var(--green-dim); color: var(--green); }
+  .c-green .node-dot { background: var(--green-dim); border: 2px solid var(--green); color: var(--green); border-color: var(--green); }
+  .c-green .fee { background: var(--green-dim); }
+  .c-green .fee-val { color: var(--green); }
+
+  .c-blue .card-tag { background: var(--blue-dim); color: var(--blue); }
+  .c-blue .node-dot { background: var(--blue-dim); border: 2px solid var(--blue); color: var(--blue); border-color: var(--blue); }
+  .c-blue .fee { background: var(--blue-dim); }
+  .c-blue .fee-val { color: var(--blue); }
+
+  .c-accent .card-tag { background: rgba(255,237,78,0.12); color: var(--accent); }
+  .c-accent .node-dot { background: rgba(255,237,78,0.15); border: 2px solid var(--accent); color: var(--accent); border-color: var(--accent); }
+  .c-accent .fee { background: rgba(255,237,78,0.08); }
+  .c-accent .fee-val { color: var(--accent); }
+
+  .c-purple .card-tag { background: var(--purple-dim); color: var(--purple); }
+  .c-purple .node-dot { background: var(--purple-dim); border: 2px solid var(--purple); color: var(--purple); border-color: var(--purple); }
+  .c-purple .fee { background: var(--purple-dim); }
+  .c-purple .fee-val { color: var(--purple); }
+
+  .c-orange .card-tag { background: var(--orange-dim); color: var(--orange); }
+  .c-orange .node-dot { background: var(--orange-dim); border: 2px solid var(--orange); color: var(--orange); border-color: var(--orange); }
+  .c-orange .fee { background: var(--orange-dim); }
+  .c-orange .fee-val { color: var(--orange); }
+
+  .c-teal .card-tag { background: var(--teal-dim); color: var(--teal); }
+  .c-teal .node-dot { background: var(--teal-dim); border: 2px solid var(--teal); color: var(--teal); border-color: var(--teal); }
+  .c-teal .fee { background: var(--teal-dim); }
+  .c-teal .fee-val { color: var(--teal); }
+
+  .c-pink .card-tag { background: var(--pink-dim); color: var(--pink); }
+  .c-pink .node-dot { background: var(--pink-dim); border: 2px solid var(--pink); color: var(--pink); border-color: var(--pink); }
+
+  .c-red .card-tag { background: var(--red-dim); color: var(--red); }
+  .c-red .node-dot { background: var(--red-dim); border: 2px solid var(--red); color: var(--red); border-color: var(--red); }
+  .c-red .fee { background: var(--red-dim); }
+  .c-red .fee-val { color: var(--red); }
+
+  /* Empty placeholder for alternating sides */
+  .empty { visibility: hidden; }
+
+  /* Yield return section */
+  .yield-summary {
+    margin-top: 20px;
+    background: linear-gradient(135deg, #141820 0%, #1a2430 100%);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr 1px 1fr;
+    gap: 0 24px;
+  }
+
+  .yield-summary .divider {
+    background: var(--border);
+    width: 1px;
+  }
+
+  .ys-col h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .ys-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .ys-row:last-child { border-bottom: none; }
+  .ys-row .label { color: var(--text-dim); }
+  .ys-row .val { font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .ys-row .val.positive { color: var(--green); }
+  .ys-row .val.negative { color: var(--red); }
+  .ys-row .val.accent { color: var(--accent); }
+  .ys-row.total { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+  .ys-row.total .label { color: var(--text); font-weight: 600; }
+
+  .footer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-dim);
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hdr">
+    <div>
+      <h1>Flow of Funds: <span>Institutional DeFi Vault</span></h1>
+      <div class="hdr-sub">Robinhood user deposits USDC → full lifecycle through vault strategy → yield returned to user, with fees at each layer</div>
+    </div>
+    <div class="brand">
+      <div class="logo" style="background:#ffffff;"></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span style="font-weight:600; color: var(--text);">Legend:</span>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>User / Capital</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Distribution / Front-end</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Vault Curator</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Lending Protocol</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>Middleware / Oracles</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--teal)"></div>Borrower / Demand</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Yield Return</div>
+  </div>
+
+  <div class="flow">
+
+    <!-- ==================== STEP 1: USER DEPOSIT ==================== -->
+    <div class="step c-green">
+      <div class="card left">
+        <div class="card-tag">Step 1 — User Action</div>
+        <h3>End User Deposits on Robinhood</h3>
+        <p>User opens Robinhood app → taps "Earn" → selects USDC vault (powered by Morpho) → deposits <strong>$50,000 USDC</strong>. User sees a single "Earn ~5% APY" product. They never interact with DeFi directly.</p>
+        <div class="fee">
+          <div class="fee-row"><span class="fee-label">User deposits</span><span class="fee-val">$50,000 USDC</span></div>
+          <div class="fee-row"><span class="fee-label">Displayed APY</span><span class="fee-val">~5.0% net</span></div>
+        </div>
+      </div>
+      <div class="node"><div class="node-dot pulse">💰</div></div>
+      <div class="card right empty">
+        <div class="card-tag">.</div>
+        <h3>.</h3>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-segment">
+      <div class="arrow-label left" style="background:var(--blue-dim);color:var(--blue);">USDC sent via custodial rail</div>
+      <div class="arrow-center"><div class="arrow-pipe green"></div></div>
+      <div></div>
+    </div>
+
+    <!-- ==================== STEP 2: DISTRIBUTION LAYER ==================== -->
+    <div class="step c-blue">
+      <div class="card left empty"><div class="card-tag">.</div><h3>.</h3></div>
+      <div class="node"><div class="node-dot">📱</div></div>
+      <div class="card right">
+        <div class="card-tag">Step 2 — Distribution Layer</div>
+        <h3>Robinhood (Front-End)</h3>
+        <p>Robinhood wraps the vault product for retail users. Handles KYC/AML, fiat on-ramp, and UI. Assets are custodied via <strong>Fireblocks / BitGo</strong> MPC wallets, then routed on-chain to the vault contract.</p>
+        <div class="fee">
+          <div class="fee-row"><span class="fee-label">Distribution fee</span><span class="fee-val">0.5 – 1.0% of yield</span></div>
+          <div class="fee-row"><span class="fee-label">Embedded spread</span><span class="fee-val">~50bps on net APY</span></div>
+          <div class="fee-row"><span class="fee-label">Custody fee (Fireblocks)</span><span class="fee-val">~5-15bps AUM/yr</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-segment">
+      <div></div>
+      <div class="arrow-center"><div class="arrow-pipe blue"></div></div>
+      <div class="arrow-label right" style="background:var(--accent);color:var(--bg);font-weight:600;">on-chain deposit → ERC-4626 vault</div>
+    </div>
+
+    <!-- ==================== STEP 3: VAULT CURATOR ==================== -->
+    <div class="step c-accent">
+      <div class="card left">
+        <div class="card-tag">Step 3 — Vault Curator</div>
+        <h3>Curator (e.g. Gauntlet / Steakhouse)</h3>
+        <p>The curator manages the <strong>Morpho Vault</strong> (ERC-4626 contract). They decide: which lending markets to whitelist, collateral types to accept (wstETH, WBTC, weETH), LTV limits, oracle sources, and allocation weights. User receives vault share tokens representing their proportional claim.</p>
+        <p style="margin-top:6px;"><strong>Key decisions:</strong> Collateral risk assessment, market concentration limits, timelock governance (7-day standard), emergency withdrawal procedures. This is the "asset management brain" of the stack.</p>
+        <div class="fee">
+          <div class="fee-row"><span class="fee-label">Performance fee</span><span class="fee-val">5 – 15% of yield generated</span></div>
+          <div class="fee-row"><span class="fee-label">Management fee</span><span class="fee-val">0 – 5% AUM / year</span></div>
+          <div class="fee-row"><span class="fee-label">Typical blended take</span><span class="fee-val">~50 – 120bps on AUM</span></div>
+          <div class="fee-row"><span class="fee-label">Gross margin</span><span class="fee-val" style="color:var(--green)">80 – 90%</span></div>
+        </div>
+      </div>
+      <div class="node"><div class="node-dot pulse">🧠</div></div>
+      <div class="card right empty"><div class="card-tag">.</div><h3>.</h3></div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-segment">
+      <div class="arrow-label left" style="background:var(--purple-dim);color:var(--purple);">allocate across N lending markets</div>
+      <div class="arrow-center"><div class="arrow-pipe accent"></div></div>
+      <div></div>
+    </div>
+
+    <!-- ==================== STEP 4: LENDING PROTOCOL ==================== -->
+    <div class="step c-purple">
+      <div class="card left empty"><div class="card-tag">.</div><h3>.</h3></div>
+      <div class="node"><div class="node-dot">⚡</div></div>
+      <div class="card right">
+        <div class="card-tag">Step 4 — Lending Protocol Layer</div>
+        <h3>Morpho Protocol (Immutable Smart Contracts)</h3>
+        <p>Morpho creates isolated lending markets (not shared pools like Aave). Each market = one collateral asset + one loan asset + one oracle + one LTV. The curator's vault deposits USDC into multiple markets simultaneously. Each market pools its own lenders and borrowers, so a problem with one collateral type stays inside the markets that accept it.</p>
+        <p style="margin-top:6px;">Example allocation: <strong>40% wstETH/USDC</strong> (86% LTV) + <strong>30% WBTC/USDC</strong> (80% LTV) + <strong>20% weETH/USDC</strong> (77% LTV) + <strong>10% buffer</strong> for instant withdrawals.</p>
+        <div class="fee">
+          <div class="fee-row"><span class="fee-label">Protocol fee</span><span class="fee-val">0% (Morpho is fee-free)</span></div>
+          <div class="fee-row"><span class="fee-label">Note</span><span class="fee-val">Aave charges ~10-15% of interest</span></div>
+          <div class="fee-row"><span class="fee-label">Flash loans</span><span class="fee-val">Free</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-segment">
+      <div></div>
+      <div class="arrow-center"><div class="arrow-pipe purple"></div></div>
+      <div class="arrow-label right" style="background:var(--orange-dim);color:var(--orange);">each market reads an oracle price (no funds pass through)</div>
+    </div>
+
+    <!-- ==================== STEP 5: MIDDLEWARE / ORACLES ==================== -->
+    <div class="step c-orange">
+      <div class="card left">
+        <div class="card-tag">Step 5 — Oracle & Liquidations (price input, not in the money path)</div>
+        <h3>Chainlink / Pyth / RedStone</h3>
+        <p>Each lending market reads a <strong>price oracle</strong> (e.g. Chainlink) to value its collateral. The oracle is a data input to the market: deposits and loans never pass through it.</p>
+        <p style="margin-top:6px;"><strong>Liquidations:</strong> If a loan's LTV rises above the market's liquidation threshold, anyone can liquidate it. Liquidator bots repay the debt and take the collateral at a discount (typically 5-10%), which protects the lenders' USDC.</p>
+        <div class="fee">
+          <div class="fee-row"><span class="fee-label">Oracle subscription</span><span class="fee-val">Per-query / gas cost</span></div>
+          <div class="fee-row"><span class="fee-label">Liquidation penalty</span><span class="fee-val">5 – 10% (paid by borrower)</span></div>
+        </div>
+      </div>
+      <div class="node"><div class="node-dot">🔮</div></div>
+      <div class="card right empty"><div class="card-tag">.</div><h3>.</h3></div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-segment">
+      <div class="arrow-label left" style="background:var(--teal-dim);color:var(--teal);">collateral posted, USDC borrowed</div>
+      <div class="arrow-center"><div class="arrow-pipe purple"></div></div>
+      <div></div>
+    </div>
+
+    <!-- ==================== STEP 6: BORROWER ==================== -->
+    <div class="step c-teal">
+      <div class="card left empty"><div class="card-tag">.</div><h3>.</h3></div>
+      <div class="node"><div class="node-dot">🏦</div></div>
+      <div class="card right">
+        <div class="card-tag">Step 6 — Demand Side (Borrowers)</div>
+        <h3>Institutional & Retail Borrowers</h3>
+        <p>Borrowers deposit collateral (e.g. <strong>$75K wstETH</strong> at 86% LTV) and borrow USDC against it. Use cases: <strong>leverage trading</strong> (borrow USDC → buy more ETH), <strong>tax optimization</strong> (access liquidity without selling), <strong>market making</strong> (working capital), <strong>yield looping</strong> (recursive borrow-deposit).</p>
+        <p style="margin-top:6px;">The borrower's interest payments are the ultimate source of all yield flowing back up the stack. Without borrower demand, there is no yield.</p>
+        <div class="fee">
+          <div class="fee-row"><span class="fee-label">Borrow APR (USDC)</span><span class="fee-val">4 – 12% variable</span></div>
+          <div class="fee-row"><span class="fee-label">Liquidation risk</span><span class="fee-val">5-10% penalty if triggered</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow (YIELD FLOWS BACK UP) -->
+    <div class="arrow-segment">
+      <div></div>
+      <div class="arrow-center"><div class="arrow-pipe teal"></div></div>
+      <div class="arrow-label right" style="background:var(--red-dim);color:var(--red);font-weight:600;">↑ interest payments flow back up the stack</div>
+    </div>
+
+    <!-- ==================== STEP 7: YIELD RETURN ==================== -->
+    <div class="step c-red">
+      <div class="card left">
+        <div class="card-tag">Step 7 — Yield Accrual & Return</div>
+        <h3>Yield Flows Back to User</h3>
+        <p>Interest accrues continuously on-chain. The vault share token's value increases over time (interest-bearing token model). Vault auto-compounds: earned interest is redeployed into lending markets without user action. When the user withdraws on Robinhood, the vault redeems shares for USDC + accumulated yield.</p>
+        <p style="margin-top:6px;"><strong>Withdrawal path:</strong> User taps "Withdraw" → Robinhood requests vault redemption → vault pulls USDC from lending markets (may have brief queue if utilization is high) → USDC returned to user's Robinhood balance. Typical settlement: instant to 72hrs depending on market utilization.</p>
+      </div>
+      <div class="node"><div class="node-dot pulse">✅</div></div>
+      <div class="card right empty"><div class="card-tag">.</div><h3>.</h3></div>
+    </div>
+
+  </div>
+
+  <!-- ==================== YIELD WATERFALL ==================== -->
+  <div class="yield-summary">
+    <div class="ys-col">
+      <h4>Gross Yield (Borrower Pays)</h4>
+      <div class="ys-row"><span class="label">Borrow rate (avg)</span><span class="val positive">8.5% APR</span></div>
+      <div class="ys-row"><span class="label">× utilization (~90%)</span><span class="val positive">7.65%</span></div>
+      <div class="ys-row"><span class="label">× deployed (10% idle buffer)</span><span class="val positive">~6.9%</span></div>
+      <div class="ys-row"><span class="label">On $50K deposited</span><span class="val positive">$3,443 / year</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="ys-col">
+      <h4>Fee Waterfall (Deductions)</h4>
+      <div class="ys-row"><span class="label">Protocol fee (Morpho: 0%)</span><span class="val negative">– $0</span></div>
+      <div class="ys-row"><span class="label">Curator perf. fee (10%)</span><span class="val negative">– $344</span></div>
+      <div class="ys-row"><span class="label">Curator mgmt fee (0.5%)</span><span class="val negative">– $250</span></div>
+      <div class="ys-row"><span class="label">Distribution fee (~50bps)</span><span class="val negative">– $250</span></div>
+      <div class="ys-row"><span class="label">Custody (Fireblocks ~10bps)</span><span class="val negative">– $50</span></div>
+      <div class="ys-row"><span class="label">Gas / on-chain costs</span><span class="val negative">– $25</span></div>
+      <div class="ys-row total"><span class="label">Total fees</span><span class="val negative">– $919</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="ys-col">
+      <h4>Net to User</h4>
+      <div class="ys-row"><span class="label">Net yield</span><span class="val accent">$2,523 / year</span></div>
+      <div class="ys-row"><span class="label">Net APY</span><span class="val accent">~5.0%</span></div>
+      <div class="ys-row" style="margin-top:12px;"><span class="label">Curator revenue</span><span class="val" style="color:var(--accent)">$594 / $50K</span></div>
+      <div class="ys-row"><span class="label">At $3B curated TVL</span><span class="val" style="color:var(--accent)">~$35.7M / year</span></div>
+      <div class="ys-row"><span class="label">Curator gross margin</span><span class="val" style="color:var(--green)">85-90%</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Sample work · company names redacted</span>
+    <span>Illustrative example · Rates as of Q1 2026 · Actual yields vary by market conditions</span>
+  </div>
+
+</div>
+</body>
+</html>
